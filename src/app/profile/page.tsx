@@ -5,10 +5,12 @@ import { auth } from "@/lib/auth";
 import { listUserWorkspaces } from "@/lib/dal";
 import { signOutAction } from "@/actions/auth";
 import { Brand } from "@/components/brand";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function ProfilePage() {
+  await connection();
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const workspaces = await listUserWorkspaces(session.user.id);

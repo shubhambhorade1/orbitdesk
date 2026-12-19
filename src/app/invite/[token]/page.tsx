@@ -4,10 +4,12 @@ import { getInvitation } from "@/lib/dal";
 import { sha256 } from "@/lib/security";
 import { AcceptInviteForm } from "@/components/action-forms";
 import { Brand } from "@/components/brand";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
+  await connection();
   const { token } = await params;
   const invitation = await getInvitation(sha256(token));
   const session = await auth();

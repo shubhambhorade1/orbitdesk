@@ -2,10 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, listUserWorkspaces } from "@/lib/dal";
 import { CreateWorkspaceForm } from "@/components/action-forms";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function WorkspacePickerPage({ searchParams }: { searchParams: Promise<{ switch?: string }> }) {
+  await connection();
   const { switch: showPicker } = await searchParams;
   const user = await requireUser();
   const memberships = await listUserWorkspaces(user.id);

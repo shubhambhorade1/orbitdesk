@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { execSync } from "node:child_process";
 
 test("owner creates workspace and issue, invites a member, and member is denied admin tools", async ({ page }) => {
+  execSync("npm run db:seed:e2e", { stdio: "inherit" });
   const password = process.env.E2E_TEST_PASSWORD ?? "orbitdesk-e2e-password";
   await page.goto("/login");
   await page.getByLabel("Email address").fill("owner@orbitdesk.test");
