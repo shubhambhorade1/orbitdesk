@@ -3,6 +3,8 @@ import { requireWorkspace, listWorkspaceInvitations, listWorkspaceMembers } from
 import { changeMemberRoleAction, removeMemberAction, revokeInvitationAction } from "@/actions/workspaces";
 import { connection } from "next/server";
 
+export const instant = false;
+
 export default async function MembersPage({ params }: { params: Promise<{ workspace: string }> }) {
   await connection();
   const { workspace: slug } = await params;

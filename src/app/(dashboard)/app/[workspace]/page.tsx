@@ -4,6 +4,8 @@ import { requireWorkspace } from "@/lib/dal";
 import { DashboardStream } from "@/components/dashboard-panels";
 import { connection } from "next/server";
 
+export const instant = false;
+
 export default async function DashboardPage({ params }: { params: Promise<{ workspace: string }> }) {
   await connection();
   const { workspace: slug } = await params;

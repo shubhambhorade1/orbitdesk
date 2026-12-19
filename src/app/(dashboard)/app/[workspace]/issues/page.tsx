@@ -6,6 +6,8 @@ import { QuickStatus } from "@/components/quick-status";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+export const instant = false;
+
 const titles: Record<string, string> = { BACKLOG: "Backlog", TODO: "To do", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Done" };
 
 export default async function IssuesPage({ params, searchParams }: { params: Promise<{ workspace: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

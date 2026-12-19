@@ -5,6 +5,8 @@ import { getIssue, requireWorkspace, listWorkspaceAssignees } from "@/lib/dal";
 import { DeleteIssueForm, IssueForm } from "@/components/action-forms";
 import { connection } from "next/server";
 
+export const instant = false;
+
 export default async function EditIssuePage({ params }: { params: Promise<{ workspace: string; issueId: string }> }) {
   await connection();
   const { workspace: slug, issueId } = await params;
