@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Check, ArrowUpRight } from "lucide-react";
+import { MarketingNav } from "@/components/marketing-nav";
+import { MarketingFooter } from "@/components/marketing-footer";
+
+export const metadata: Metadata = { title: "Pricing", description: "Simple plans for teams that want to keep good work moving." };
+
+const plans = [{ name: "Starter", price: "$0", copy: "A little structure for a small team.", features: ["Up to 5 members", "Unlimited issues", "30-day activity overview", "GitHub sign-in"] }, { name: "Team", price: "$12", copy: "More room for teams in motion.", features: ["Unlimited members", "Advanced issue filters", "API keys and integrations", "Audit history", "Priority support"] }];
+
+export default function PricingPage() { return <><MarketingNav /><main className="section" style={{ minHeight: "74vh" }}><div style={{ textAlign: "center", maxWidth: 580, margin: "0 auto 38px" }}><div className="eyebrow"><span className="eyebrow-dot" /> Simple, thoughtful pricing</div><h1 style={{ fontSize: 49, letterSpacing: "-.07em", margin: "17px 0 12px" }}>Room to do your best work.</h1><p style={{ color: "#75817c", fontSize: 13, lineHeight: 1.7 }}>Start with what you need. Grow when you’re ready.</p></div><div className="feature-grid" style={{ maxWidth: 830, margin: "auto" }}>{plans.map((plan) => <article key={plan.name} className="feature-card" style={{ padding: 26 }}><div className="eyebrow" style={{ letterSpacing: ".05em" }}>{plan.name}</div><h2 style={{ fontSize: 42, letterSpacing: "-.06em", margin: "17px 0 6px" }}>{plan.price}<span style={{ fontSize: 12, color: "#8c9690", letterSpacing: 0 }}>{plan.name === "Team" ? " / member / month" : " / forever"}</span></h2><p style={{ color: "#75817c", fontSize: 11, margin: "0 0 24px" }}>{plan.copy}</p>{plan.features.map((feature) => <p key={feature} style={{ display: "flex", gap: 9, alignItems: "center", color: "#56635b", fontSize: 11 }}><Check size={14} color="#49845b" />{feature}</p>)}<Link className="button button-primary" style={{ width: "100%", marginTop: 12 }} href="/login">Choose {plan.name} <ArrowUpRight size={13} /></Link></article>)}</div></main><MarketingFooter /></>; }

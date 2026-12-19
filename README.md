@@ -90,4 +90,3 @@ Configure separate preview and production PostgreSQL databases and the required 
 ## Capstone follow-up
 
 Before submission, connect OAuth and hosted databases, finish member invite acceptance and workspace administration screens, add a distributed rate limiter, run the full test suite, deploy preview and production environments, audit Lighthouse, and record the feature/role-denial/rollback walkthrough.
-
