@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireWorkspace, getAuditLogs } from "@/lib/dal";
+import { connection } from "next/server";
 
 const labels: Record<string, string> = { WORKSPACE_CREATED: "created the workspace", MEMBER_INVITED: "invited a teammate", MEMBER_JOINED: "joined the workspace", MEMBER_ROLE_CHANGED: "changed a member role", MEMBER_REMOVED: "removed a member", INVITATION_REVOKED: "revoked an invitation", ISSUE_CREATED: "created an issue", ISSUE_UPDATED: "updated an issue", ISSUE_DELETED: "deleted an issue", API_KEY_CREATED: "created an API key", API_KEY_REVOKED: "revoked an API key" };
 
 export default async function AuditPage({ params, searchParams }: { params: Promise<{ workspace: string }>; searchParams: Promise<{ page?: string | string[] }> }) {
+  await connection();
   const [{ workspace: slug }, query] = await Promise.all([params, searchParams]);
   const { workspace } = await requireWorkspace(slug, ["OWNER", "ADMIN"]);
   const pageValue = Array.isArray(query.page) ? query.page[0] : query.page;

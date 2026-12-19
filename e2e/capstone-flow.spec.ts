@@ -24,7 +24,7 @@ test("owner creates workspace and issue, invites a member, and member is denied 
 
   await page.goto(`/app/${slug}/issues`);
   await page.getByRole("link", { name: /Prepare launch checklist/ }).click();
-  await page.getByLabel("Status").selectOption("IN_PROGRESS");
+  await page.getByLabel("Update status for CAPS-001").selectOption("IN_PROGRESS");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText("was updated");
 

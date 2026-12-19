@@ -4,10 +4,12 @@ import { requireWorkspace, getIssues } from "@/lib/dal";
 import { issueListQuerySchema } from "@/lib/validation";
 import { QuickStatus } from "@/components/quick-status";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 const titles: Record<string, string> = { BACKLOG: "Backlog", TODO: "To do", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Done" };
 
 export default async function IssuesPage({ params, searchParams }: { params: Promise<{ workspace: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await connection();
   const [{ workspace: slug }, query] = await Promise.all([params, searchParams]);
   const { workspace } = await requireWorkspace(slug);
   const firstValues = Object.fromEntries(Object.entries(query).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));

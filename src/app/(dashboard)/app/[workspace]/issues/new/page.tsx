@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { IssueForm } from "@/components/action-forms";
 import { requireWorkspace, listWorkspaceAssignees } from "@/lib/dal";
+import { connection } from "next/server";
 
 export default async function NewIssuePage({ params }: { params: Promise<{ workspace: string }> }) {
+  await connection();
   const { workspace: slug } = await params;
   const { workspace } = await requireWorkspace(slug);
   const assignees = await listWorkspaceAssignees(workspace.id);

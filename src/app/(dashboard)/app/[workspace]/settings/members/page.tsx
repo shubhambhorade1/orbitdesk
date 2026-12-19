@@ -1,8 +1,10 @@
 import { InviteForm } from "@/components/action-forms";
 import { requireWorkspace, listWorkspaceInvitations, listWorkspaceMembers } from "@/lib/dal";
 import { changeMemberRoleAction, removeMemberAction, revokeInvitationAction } from "@/actions/workspaces";
+import { connection } from "next/server";
 
 export default async function MembersPage({ params }: { params: Promise<{ workspace: string }> }) {
+  await connection();
   const { workspace: slug } = await params;
   const { workspace, membership } = await requireWorkspace(slug);
   const [members, invitations] = await Promise.all([listWorkspaceMembers(workspace.id), listWorkspaceInvitations(workspace.id)]);

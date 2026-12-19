@@ -1,8 +1,10 @@
 import { ApiKeyForm } from "@/components/action-forms";
 import { revokeApiKeyAction } from "@/actions/workspaces";
 import { requireWorkspace, listApiKeys } from "@/lib/dal";
+import { connection } from "next/server";
 
 export default async function ApiKeysPage({ params }: { params: Promise<{ workspace: string }> }) {
+  await connection();
   const { workspace: slug } = await params;
   const { workspace, membership } = await requireWorkspace(slug);
   const keys = await listApiKeys(workspace.id);

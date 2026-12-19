@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { getIssue, requireWorkspace, listWorkspaceAssignees } from "@/lib/dal";
 import { DeleteIssueForm, IssueForm } from "@/components/action-forms";
+import { connection } from "next/server";
 
 export default async function EditIssuePage({ params }: { params: Promise<{ workspace: string; issueId: string }> }) {
+  await connection();
   const { workspace: slug, issueId } = await params;
   const { workspace, membership } = await requireWorkspace(slug);
   const issue = await getIssue(workspace.id, issueId);
