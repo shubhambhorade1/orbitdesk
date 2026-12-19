@@ -49,7 +49,7 @@ Response `201` contains the created issue under `data`.
 
 ## Signed webhook
 
-`POST /api/webhooks/refresh` updates an issue status. Sign the exact raw JSON body using HMAC SHA-256 with `WEBHOOK_SECRET` and send the lowercase hex digest in `x-orbit-signature`.
+`POST /api/webhooks/refresh` updates an issue status. Include `x-orbit-timestamp` (Unix seconds), a unique random `x-orbit-nonce` (at least 16 URL-safe characters), and `x-orbit-signature`. Sign the exact raw JSON body with HMAC SHA-256 using `WEBHOOK_SECRET` over `${timestamp}.${nonce}.${rawBody}` and send the lowercase hex digest. Requests more than five minutes from the server clock, invalid signatures, and replayed nonces are rejected. Nonces are stored in Upstash Redis for five minutes; configure Redis before enabling webhooks in production.
 
 ```json
 { "workspaceSlug": "acme", "issueId": "cl...", "status": "DONE" }

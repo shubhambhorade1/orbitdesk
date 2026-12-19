@@ -17,7 +17,8 @@ test("owner creates workspace and issue, invites a member, and member is denied 
   await page.getByLabel("Issue title").fill("Prepare launch checklist");
   await page.getByLabel("Description").fill("Confirm the release notes and rollout plan.");
   await page.getByRole("button", { name: "Create issue" }).click();
-  await expect(page.getByRole("status")).toContainText("was created");
+  await expect(page).toHaveURL(/\/app\/[^/]+\/issues\/[^/]+$/);
+  await expect(page.getByRole("heading", { name: /Edit [A-Z]{4}-001/ })).toBeVisible();
 
   await page.goto(`/app/${slug}/issues`);
   await page.getByRole("link", { name: /Prepare launch checklist/ }).click();

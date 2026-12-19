@@ -13,12 +13,12 @@ OrbitDesk is a multi-tenant project and issue tracker built with the Next.js App
 ## Local setup
 
 1. Install Node.js 20+ and PostgreSQL 15+.
-2. Copy `.env.example` to `.env.local` and fill in the database URL, Auth.js secret, and GitHub OAuth credentials. Configure the GitHub callback as `http://localhost:3000/api/auth/callback/github`.
+2. Copy `.env.example` to `.env.local` and fill in the database URL, Auth.js secret, and GitHub OAuth credentials. Configure the local GitHub callback as `http://localhost:3000/api/auth/callback/github`; configure the production OAuth app with the deployed origin's `/api/auth/callback/github` callback.
 3. Install dependencies with `npm install`.
 4. Generate Prisma client and apply migrations: `npm run db:generate`, then `npm run db:migrate`.
 5. Start the app with `npm run dev`.
 
-To run Playwright locally, apply migrations, run `npm run db:seed:e2e`, then run `npm run test:e2e`. The test-only credentials provider is enabled only when `E2E_TEST_AUTH=true` outside production; use the test password from `E2E_TEST_PASSWORD` (default `orbitdesk-e2e-password`).
+To run Playwright locally, apply migrations, run `npm run db:seed:e2e`, then run `npm run test:e2e`. The E2E seed removes and recreates only the dedicated `owner`, `member`, and `outsider` test accounts and their workspaces, so use those accounts only for E2E. The test-only credentials provider is enabled only when `E2E_TEST_AUTH=true` outside production; use the test password from `E2E_TEST_PASSWORD` (default `orbitdesk-e2e-password`).
 
 The app needs a configured OAuth provider and database for protected workflows. Never commit `.env.local` or expose server secrets with a `NEXT_PUBLIC_` prefix.
 
@@ -66,8 +66,9 @@ Public pages are statically rendered with metadata. Tenant data is loaded throug
 - All issue reads and writes include the authorized `workspaceId`.
 - API keys and invitation links are random, hashed at rest, revocable/single-use, and expiry checked.
 - Webhook secret checks use constant-time comparison.
-- Security headers and a restrictive Content Security Policy are set in `next.config.ts`.
-- Add a shared rate limiter (such as Upstash Redis) before public production launch; in-memory limits do not work reliably across serverless instances.
+- Security headers and a baseline Content Security Policy are set in `next.config.ts`. The current policy allows inline scripts and styles, so it is not a strict or nonce-based CSP.
+- Sign-in and OAuth callback requests, invitations, API calls, and webhook calls use Upstash Redis when configured. Production rate limits fail closed without Redis; local development uses an in-memory fallback. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` before production use.
+- The Vercel proxy header is used for client IP rate limits when deployed on Vercel. On other hosts, trust forwarding headers only when a directly connected trusted proxy strips client-supplied values.
 
 ## CI and deployment
 
@@ -82,11 +83,11 @@ Configure separate preview and production PostgreSQL databases and the required 
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub OAuth app credentials |
 | `APP_URL` | Canonical deployed app URL |
 | `INVITATION_BASE_URL` | Base URL used to construct invite links |
-| `CRON_SECRET` | Authenticates scheduled refresh calls |
 | `WEBHOOK_SECRET` | Authenticates incoming webhook calls |
 | `RATE_LIMIT_PER_MINUTE` | Request limit policy input |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared production rate limits and webhook replay protection |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional Resend settings for invitation email delivery |
 
 ## Capstone follow-up
 
-Before submission, connect OAuth and hosted databases, finish member invite acceptance and workspace administration screens, add a distributed rate limiter, run the full test suite, deploy preview and production environments, audit Lighthouse, and record the feature/role-denial/rollback walkthrough.
+Before submission, create separate local and production GitHub OAuth apps, provision separate preview and production PostgreSQL databases, configure Vercel environment variables including Upstash, and deploy with `prisma migrate deploy` in the deployment workflow. Confirm a green CI run, capture a Lighthouse report, and record the feature/role-denial/rollback walkthrough. Pricing is a preview; billing and plan limits are not connected.

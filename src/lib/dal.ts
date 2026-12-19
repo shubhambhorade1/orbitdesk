@@ -63,14 +63,19 @@ export async function getIssues(workspaceId: string, options: { query?: string; 
     ...(query ? { OR: [{ title: { contains: query, mode: "insensitive" as const } }, { key: { contains: query, mode: "insensitive" as const } }] } : {}),
   };
   const [items, total] = await Promise.all([
-    prisma.issue.findMany({ where, orderBy: { [sortField]: order }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.issue.findMany({ where, include: { assignee: { select: { name: true, email: true } } }, orderBy: { [sortField]: order }, skip: (page - 1) * pageSize, take: pageSize }),
     prisma.issue.count({ where }),
   ]);
   return { items, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
-export async function getAuditLogs(workspaceId: string) {
-  return prisma.auditLog.findMany({ where: { workspaceId }, orderBy: { createdAt: "desc" }, take: 50 });
+export async function getAuditLogs(workspaceId: string, page = 1, pageSize = 25) {
+  const where = { workspaceId };
+  const [items, total] = await Promise.all([
+    prisma.auditLog.findMany({ where, include: { actor: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.auditLog.count({ where }),
+  ]);
+  return { items, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
 export async function getIssue(workspaceId: string, issueId: string) {
@@ -79,6 +84,14 @@ export async function getIssue(workspaceId: string, issueId: string) {
 
 export async function listWorkspaceMembers(workspaceId: string) {
   return prisma.membership.findMany({ where: { workspaceId }, include: { user: true }, orderBy: { createdAt: "asc" } });
+}
+
+export async function listWorkspaceInvitations(workspaceId: string) {
+  return prisma.invitation.findMany({ where: { workspaceId, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } }, include: { invitedBy: { select: { name: true, email: true } } }, orderBy: { createdAt: "desc" } });
+}
+
+export async function listWorkspaceAssignees(workspaceId: string) {
+  return prisma.membership.findMany({ where: { workspaceId }, include: { user: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: "asc" } });
 }
 
 export async function listApiKeys(workspaceId: string) {
@@ -100,6 +113,8 @@ export async function authorizeApiKey(request: Request, workspaceSlug: string) {
   const key = await prisma.apiKey.findUnique({ where: { keyHash: sha256(token) }, include: { workspace: true } });
   if (!key || key.revokedAt) return { error: "invalid" as const };
   if (key.workspace.slug !== workspaceSlug) return { error: "forbidden" as const };
-  await prisma.apiKey.update({ where: { id: key.id }, data: { lastUsedAt: new Date() } });
+  if (!key.lastUsedAt || key.lastUsedAt.getTime() <= Date.now() - 5 * 60_000) {
+    await prisma.apiKey.updateMany({ where: { id: key.id, OR: [{ lastUsedAt: null }, { lastUsedAt: { lte: new Date(Date.now() - 5 * 60_000) } }] }, data: { lastUsedAt: new Date() } });
+  }
   return { workspace: key.workspace, apiKeyId: key.id };
 }

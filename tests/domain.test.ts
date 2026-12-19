@@ -10,8 +10,10 @@ describe("issue key generation", () => {
 
 describe("webhook signature validation", () => {
   const body = '{"workspaceSlug":"acme","issueId":"issue_1","status":"DONE"}';
-  it("creates a stable SHA-256 HMAC signature", () => expect(signWebhookPayload("secret", body)).toBe(signWebhookPayload("secret", body)));
-  it("accepts the correct signature", () => expect(verifyWebhookPayload("secret", body, signWebhookPayload("secret", body))).toBe(true));
-  it("rejects a signature for a different body", () => expect(verifyWebhookPayload("secret", `${body} `, signWebhookPayload("secret", body))).toBe(false));
-  it("rejects a signature from a different secret", () => expect(verifyWebhookPayload("other", body, signWebhookPayload("secret", body))).toBe(false));
+  const timestamp = "1797700000";
+  const nonce = "random_nonce_for_test_123";
+  it("creates a stable SHA-256 HMAC signature", () => expect(signWebhookPayload("secret", timestamp, nonce, body)).toBe(signWebhookPayload("secret", timestamp, nonce, body)));
+  it("accepts the correct signature", () => expect(verifyWebhookPayload("secret", timestamp, nonce, body, signWebhookPayload("secret", timestamp, nonce, body))).toBe(true));
+  it("rejects a signature for a different body", () => expect(verifyWebhookPayload("secret", timestamp, nonce, `${body} `, signWebhookPayload("secret", timestamp, nonce, body))).toBe(false));
+  it("rejects a signature from a different secret", () => expect(verifyWebhookPayload("other", timestamp, nonce, body, signWebhookPayload("secret", timestamp, nonce, body))).toBe(false));
 });

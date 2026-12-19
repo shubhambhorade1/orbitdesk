@@ -12,6 +12,7 @@ function values(formData: FormData) {
     description: formData.get("description") ?? "",
     status: formData.get("status") || "TODO",
     priority: formData.get("priority") || "MEDIUM",
+    assigneeId: formData.get("assigneeId") || "",
     dueDate: formData.get("dueDate") ?? "",
   };
 }
@@ -27,11 +28,14 @@ export async function createIssueAction(_prev: ActionState, formData: FormData):
     description: parsed.data.description || undefined,
     status: parsed.data.status,
     priority: parsed.data.priority,
+    assigneeId: parsed.data.assigneeId || undefined,
     dueDate: parsed.data.dueDate ? new Date(`${parsed.data.dueDate}T00:00:00.000Z`) : undefined,
     reporterId: user.id,
+    actorId: user.id,
   });
+  if (!issue) return { ok: false, message: "Choose a member of this workspace as the assignee." };
   updateTag(`workspace:${workspace.id}:issues`);
-  return { ok: true, message: `${issue.key} was created.`, data: { issueId: issue.id } };
+  redirect(`/app/${slug}/issues/${issue.id}`);
 }
 
 export async function updateIssueAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -41,12 +45,13 @@ export async function updateIssueAction(_prev: ActionState, formData: FormData):
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
   const issue = await updateIssue({
     ...parsed.data,
+    assigneeId: parsed.data.assigneeId || undefined,
     description: parsed.data.description || undefined,
     dueDate: parsed.data.dueDate ? new Date(`${parsed.data.dueDate}T00:00:00.000Z`) : undefined,
     workspaceId: workspace.id,
     actorId: user.id,
   });
-  if (!issue) return { ok: false, message: "Issue not found in this workspace." };
+  if (!issue) return { ok: false, message: "Issue not found, or the selected assignee is not a workspace member." };
   updateTag(`workspace:${workspace.id}:issues`);
   return { ok: true, message: `${issue.key} was updated.` };
 }
