@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/lib/dal", () => ({ authorizeApiKey: vi.fn(), getIssues: vi.fn() }));
 vi.mock("@/lib/domain/issues", () => ({ createIssue: vi.fn() }));
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn().mockResolvedValue({ allowed: true, remaining: 59, resetAt: Date.now() + 60_000 }) }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 
 import { authorizeApiKey, getIssues } from "@/lib/dal";

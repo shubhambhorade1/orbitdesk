@@ -1,0 +1,27 @@
+ALTER TABLE "Invitation" ALTER COLUMN "invitedById" DROP NOT NULL;
+ALTER TABLE "Invitation" ADD COLUMN "revokedAt" TIMESTAMP(3);
+ALTER TABLE "AuditLog" ALTER COLUMN "actorId" DROP NOT NULL;
+
+UPDATE "AuditLog" AS log
+SET "actorId" = NULL
+WHERE "actorId" IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM "User" WHERE "User"."id" = log."actorId");
+
+ALTER TABLE "Invitation"
+  ADD CONSTRAINT "Invitation_invitedById_fkey"
+  FOREIGN KEY ("invitedById") REFERENCES "User"("id")
+  ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "Issue"
+  ADD CONSTRAINT "Issue_assigneeId_fkey"
+  FOREIGN KEY ("assigneeId") REFERENCES "User"("id")
+  ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "AuditLog"
+  ADD CONSTRAINT "AuditLog_actorId_fkey"
+  FOREIGN KEY ("actorId") REFERENCES "User"("id")
+  ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TYPE "AuditAction" ADD VALUE 'MEMBER_ROLE_CHANGED';
+ALTER TYPE "AuditAction" ADD VALUE 'MEMBER_REMOVED';
+ALTER TYPE "AuditAction" ADD VALUE 'INVITATION_REVOKED';

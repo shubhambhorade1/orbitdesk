@@ -32,6 +32,9 @@ enum AuditAction {
   WORKSPACE_CREATED
   MEMBER_INVITED
   MEMBER_JOINED
+  MEMBER_ROLE_CHANGED
+  MEMBER_REMOVED
+  INVITATION_REVOKED
   ISSUE_CREATED
   ISSUE_UPDATED
   ISSUE_DELETED
@@ -48,6 +51,9 @@ model User {
   accounts      Account[]
   sessions      Session[]
   memberships   Membership[]
+  sentInvitations Invitation[] @relation("InvitationSender")
+  assignedIssues Issue[]       @relation("IssueAssignee")
+  auditLogs       AuditLog[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 }
@@ -118,8 +124,10 @@ model Invitation {
   tokenHash   String        @unique
   expiresAt   DateTime
   acceptedAt  DateTime?
-  invitedById String
+  revokedAt   DateTime?
+  invitedById String?
   workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User?         @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: SetNull)
   createdAt   DateTime      @default(now())
   @@index([workspaceId, email])
 }
@@ -136,6 +144,7 @@ model Issue {
   reporterId  String
   dueDate     DateTime?
   workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assignee    User?          @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   @@unique([workspaceId, key])
@@ -167,12 +176,13 @@ model ApiKey {
 model AuditLog {
   id          String      @id @default(cuid())
   workspaceId String
-  actorId     String
+  actorId     String?
   action      AuditAction
   entityType  String
   entityId    String
   metadata    Json?
   workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor       User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
   createdAt   DateTime    @default(now())
   @@index([workspaceId, createdAt])
   @@index([workspaceId, action, createdAt])

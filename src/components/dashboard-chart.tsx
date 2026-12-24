@@ -8,9 +8,9 @@ export function DashboardChart({ data }: { data: { date: string; label: string; 
       <AreaChart data={data} margin={{ top: 8, right: 3, left: -22, bottom: 0 }}>
         <defs><linearGradient id="issueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#88bd94" stopOpacity={0.22} /><stop offset="100%" stopColor="#88bd94" stopOpacity={0.01} /></linearGradient></defs>
         <CartesianGrid vertical={false} stroke="#edf1ed" strokeDasharray="3 4" />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 8, fill: "#9aa49e" }} interval={5} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 8, fill: "#9aa49e" }} />
-        <Tooltip contentStyle={{ border: "1px solid #e8ece9", borderRadius: 8, fontSize: 10, boxShadow: "0 8px 25px #243c2d12" }} labelStyle={{ color: "#6f7c74" }} />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#59675e" }} interval={5} />
+        <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#59675e" }} />
+        <Tooltip contentStyle={{ border: "1px solid #e8ece9", borderRadius: 8, fontSize: 12, boxShadow: "0 8px 25px #243c2d12" }} labelStyle={{ color: "#6f7c74" }} />
         <Area type="monotone" dataKey="count" name="Issues created" stroke="#5f9d71" strokeWidth={2} fill="url(#issueFill)" activeDot={{ r: 4, fill: "#5f9d71" }} />
       </AreaChart>
     </ResponsiveContainer>
