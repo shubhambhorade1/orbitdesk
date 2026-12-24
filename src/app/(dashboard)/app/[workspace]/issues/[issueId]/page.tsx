@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { connection } from "next/server";
 import { getIssue, requireWorkspace } from "@/lib/dal";
 import { DeleteIssueForm, IssueForm } from "@/components/action-forms";
 
+export const instant = false;
+
 export default async function EditIssuePage({ params }: { params: Promise<{ workspace: string; issueId: string }> }) {
+  await connection();
   const { workspace: slug, issueId } = await params;
   const { workspace, membership } = await requireWorkspace(slug);
   const issue = await getIssue(workspace.id, issueId);

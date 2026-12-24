@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
+import { connection } from "next/server";
 import { requireWorkspace, getIssues } from "@/lib/dal";
 import { QuickStatus } from "@/components/quick-status";
 
 const titles: Record<string, string> = { BACKLOG: "Backlog", TODO: "To do", IN_PROGRESS: "In progress", IN_REVIEW: "In review", DONE: "Done" };
+export const instant = false;
 
 export default async function IssuesPage({ params, searchParams }: { params: Promise<{ workspace: string }>; searchParams: Promise<{ q?: string; status?: string; page?: string; sort?: "updated" | "created" | "priority" | "title"; order?: "asc" | "desc" }> }) {
+  await connection();
   const [{ workspace: slug }, query] = await Promise.all([params, searchParams]);
   const { workspace } = await requireWorkspace(slug);
   const page = Math.max(1, Number(query.page) || 1);

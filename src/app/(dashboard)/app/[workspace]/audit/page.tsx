@@ -1,8 +1,11 @@
 import { requireWorkspace, getAuditLogs } from "@/lib/dal";
+import { connection } from "next/server";
 
 const labels: Record<string, string> = { WORKSPACE_CREATED: "created the workspace", MEMBER_INVITED: "invited a teammate", MEMBER_JOINED: "joined the workspace", ISSUE_CREATED: "created an issue", ISSUE_UPDATED: "updated an issue", ISSUE_DELETED: "deleted an issue", API_KEY_CREATED: "created an API key", API_KEY_REVOKED: "revoked an API key" };
+export const instant = false;
 
 export default async function AuditPage({ params }: { params: Promise<{ workspace: string }> }) {
+  await connection();
   const { workspace: slug } = await params;
   const { workspace } = await requireWorkspace(slug, ["OWNER", "ADMIN"]);
   const logs = await getAuditLogs(workspace.id);
